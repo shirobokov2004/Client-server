@@ -11,11 +11,15 @@ CONFIG += c++11
 SOURCES += \
     main.cpp \
     widget.cpp \
-    codeeditor.cpp
+    codeeditor.cpp \
+    tcpconn.cpp \
+    client.cpp
 
 HEADERS += \
     widget.h \
-    codeeditor.h
+    codeeditor.h \
+    tcpconn.h \
+    client.h
 
 # Default rules for deployment.
 qnx: target.path = /tmp/$${TARGET}/bin

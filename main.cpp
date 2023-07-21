@@ -1,9 +1,14 @@
 #include "widget.h"
+#include "tcpconn.h"
+#include "client.h"
 
 #include <QApplication>
+#include <QJSEngine>
+#include <QJSValue>
 
 QVector<tag> ObjectFromString(const QString& in)
 {
+
     QVector<tag> list;
     QJsonObject obj;
     QJsonArray arr;
@@ -12,7 +17,7 @@ QVector<tag> ObjectFromString(const QString& in)
     // check validity of the document
     if(doc.isNull())
     {
-        qDebug() << "Invalid JSON...\n" << in << endl;
+        qDebug() << "Invalid JSON...\n" << in;
         return list;
     }
     arr = doc.array();
@@ -42,7 +47,15 @@ int main(int argc, char *argv[])
     file.open(QIODevice::ReadOnly);
     QString out = file.readAll();
     file.close();
-    ObjectFromString(out);
+    QVector<tag> g_tagList;
+    g_tagList = ObjectFromString(out);
+    QJSEngine engine;
+    QJSValue v = "2+2;";
+    v = engine.evaluate(v.toString());
+    qDebug()<<v.toString();
+    TCPconn *server = new TCPconn(2323);
+    client *cl = new client("localhost",2323);
+    cl->show();
     Widget w;
     w.show();
     return a.exec();
