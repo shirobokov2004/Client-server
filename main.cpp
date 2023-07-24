@@ -29,7 +29,7 @@ QVector<tag> ObjectFromString(const QString& in)
         QString alias = obj["alias"].toString();
         int raw = obj["raw"].toInt();
         QString type = obj["type"].toString();
-        QJSValue script = QJSValue(obj["JScript"].toString());
+        QJSValue script = QJSValue(obj["script"].toString());
 
         list.append(tag(name,raw,script,alias,type));
     }
@@ -39,9 +39,18 @@ QVector<tag> ObjectFromString(const QString& in)
     return list;
 }
 
+template<typename T>
+auto Handling(T raw,QJSValue script) ->decltype (script)
+{
+    QJSEngine engine;
+    engine.globalObject().setProperty("raw",raw);
+    return engine.evaluate(script.toString()).call().toString();
+}
+
 int main(int argc, char *argv[])
 {
     QApplication a(argc, argv);
+
     QString path = QFileDialog::getOpenFileName(nullptr,"Open",0,"*.config");
     QFile file(path);
     file.open(QIODevice::ReadOnly);
@@ -49,14 +58,36 @@ int main(int argc, char *argv[])
     file.close();
     QVector<tag> g_tagList;
     g_tagList = ObjectFromString(out);
-    QJSEngine engine;
-    QJSValue v = "2+2;";
-    v = engine.evaluate(v.toString());
-    qDebug()<<v.toString();
-    TCPconn *server = new TCPconn(2323);
-    client *cl = new client("localhost",2323);
-    cl->show();
-    Widget w;
-    w.show();
+
+    foreach(tag item,g_tagList){
+        qDebug()<<Handling(item.getRaw(),item.getScript()).toString();
+    }
+
+//    QString type = "int";
+//    QJSValue scr = "(()=>{var a = 10;var b = 20;return raw+a+b;})";
+//    int raw = 123;
+//    scr = Handling(raw,scr);
+//    qDebug()<< scr.toString();
+
+//    if(type == "int"){
+//        int res = scr.toInt();
+//        qDebug()<<res;
+//    }else if(type == "float"){
+//        double res = scr.toNumber();
+//        qDebug()<<res;
+//    }else if(type == "string"){
+//        QString res = scr.toString();
+//        qDebug()<<res;
+//    }else{
+//        bool res = scr.toBool();
+//        qDebug()<<res;
+//    }
+
+//    TCPconn *server = new TCPconn(2323);
+//    client *cl = new client("localhost",2323);
+//    cl->show();
+//    Widget w;
+//    w.show();
+    return 0;
     return a.exec();
 }

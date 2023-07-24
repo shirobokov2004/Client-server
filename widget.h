@@ -27,6 +27,13 @@ public:
     void print(){
         qDebug()<<"\tname\t"<<name<<"\n\traw\t"<<raw<<"\n\tscript\t"<<script.toString()<<"\n\talias\t"<<alias<<"\n\ttype\t"<<type<<'\n';
     }
+    QJSValue getScript(){
+        return script;
+    }
+    int getRaw(){
+        return raw;
+    }
+
 private:
     QString name;
     int raw;
