@@ -6,23 +6,27 @@ client::client(const QString& host,int port,QWidget *parent )
 {
     pSocket = new QTcpSocket(this);
     pSocket->connectToHost(host,port);
-    connect(pSocket,SIGNAL(connected()),SLOT(slotConnected()));
-    connect(pSocket,SIGNAL(readyRead()),SLOT(slotReadData()));
+    connect(pSocket, &QTcpSocket::connected,
+            this, &client::slotConnected);
+    connect(pSocket, &QTcpSocket::readyRead,
+            this, &client::slotReadData);
     pTxtInfo = new QTextEdit;
     pTxtInput = new QLineEdit;
 
     pTxtInfo->setReadOnly(1);
 
-    QPushButton *pcmd = new QPushButton("send");
-    connect(pcmd,SIGNAL(clicked()),SLOT(slotSendToServer()));
-    connect(pTxtInput,SIGNAL(returnPressed()),
-            this,SLOT(slotSendToServer()));
+    QPushButton *pcmd = new QPushButton("Send");
+    connect(pcmd, &QPushButton::clicked,
+            this, &client::slotSendToServer);
+    connect(pTxtInput, &QLineEdit::returnPressed,
+            this, &client::slotSendToServer);
 
     QVBoxLayout *layout = new QVBoxLayout;
     layout->addWidget(pTxtInfo);
     layout->addWidget(pTxtInput);
     layout->addWidget(pcmd);
     setLayout(layout);
+    setWindowTitle("Client");
 }
 
 void client::slotReadData(){

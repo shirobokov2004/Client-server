@@ -14,6 +14,9 @@
 #include <QJsonObject>
 #include <QJsonArray>
 #include <QDebug>
+#include <QThread>
+#include <QtConcurrent>
+#include <QTcpSocket>
 
 class tag{
 public:
@@ -54,10 +57,14 @@ public slots:
     void slotOpenCfg();
     void slotSaveCfg();
     void slotRunServer();
+signals:
+    void signalSendData(const QString&,QTcpSocket*);
 private:
+    bool m_bServerStatus;
     CodeEditor *textEdit;
     QString pathToCfg;
     QVector<tag> tagList;
+    QThread *m_pServerThread;
 };
 
 #endif // WIDGET_H

@@ -11,33 +11,39 @@ TCPconn::TCPconn(int port)
         pServer->close();
         return;
     }
-    connect(pServer, SIGNAL(newConnection()),
-            this,SLOT(slotNewConn()));
+    connect(pServer, &QTcpServer::newConnection,
+            this, &TCPconn::slotNewConn);
 
 }
 void TCPconn::slotNewConn(){
     QTcpSocket *pCSocket = pServer->nextPendingConnection();
-    connect(pCSocket,SIGNAL(disconnected()),
-            pCSocket,SLOT(deleteLater()));
-    connect(pCSocket,SIGNAL(readyRead()),
-            this,SLOT(slotReadData()));
+    connect(pCSocket,&QTcpSocket::disconnected,
+            pCSocket,&QTcpSocket::deleteLater);
+    connect(pCSocket,&QTcpSocket::readyRead,
+            this,&TCPconn::slotReadData);
     //send to client?
-    sendData(pCSocket,"Connected");
+    sendData("Connected",pCSocket);
+    m_aClientSocket.append(pCSocket);
 }
 void TCPconn::slotReadData(){
     QTcpSocket *pCSocket = (QTcpSocket*)sender();
     QDataStream in(pCSocket);
+    qDebug()<<1;
     in.setVersion(QDataStream::Qt_5_9);
     for(;;){
+        qDebug()<<2;
         if(!nextBlockSize){
             if(pCSocket->bytesAvailable() < sizeof(quint16)){
                 break;
             }
             in>>nextBlockSize;
         }
-        if(pCSocket->bytesAvailable() < nextBlockSize){
-            break;
-        }
+        qDebug()<<3;
+        // Что то сделать с этим!!!
+//        if(pCSocket->bytesAvailable() < nextBlockSize){
+//            break;
+//        }
+        qDebug()<<4;
         QTime time;
         QString str;
         in >> time >> str;
@@ -46,16 +52,21 @@ void TCPconn::slotReadData(){
         //time - время прихода
         nextBlockSize = 0;
         //send to client?
-        sendData(pCSocket,"Getted text " + str);
+        sendData("Getted text " + str, pCSocket);
     }
 }
-void TCPconn::sendData(QTcpSocket* pSocket, const QString& str){
+void TCPconn::sendData(const QString& str, QTcpSocket *pSocket){
     QByteArray arrBlock;
     QDataStream out(&arrBlock, QIODevice::WriteOnly);
     out.setVersion(QDataStream::Qt_5_9);
     out << quint16(0) << QTime::currentTime() << str;
     out.device()->seek(0);
     out << quint16(arrBlock.size() - sizeof(quint16(0)));
-    //parser?
-    pSocket->write(arrBlock);
+    if(pSocket!=nullptr){
+        pSocket->write(arrBlock);
+    }else{
+        foreach(QTcpSocket *socket,m_aClientSocket){
+            socket->write(arrBlock);
+        }
+    }
 }

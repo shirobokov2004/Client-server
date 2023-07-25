@@ -7,6 +7,7 @@
 #include <QDataStream>
 #include <QTime>
 #include <QMessageBox>
+#include <QLinkedList>
 
 class TCPconn : public QObject
 {
@@ -14,12 +15,13 @@ class TCPconn : public QObject
 public:
     TCPconn(int port);
 public slots:
-    void sendData(QTcpSocket *pSocket, const QString& str);
+    void sendData(const QString&, QTcpSocket* = nullptr);
     void slotNewConn();
     void slotReadData();
 private:
     QTcpServer *pServer;
     quint16 nextBlockSize;
+    QLinkedList<QTcpSocket*> m_aClientSocket;
 private slots:
 };
 
