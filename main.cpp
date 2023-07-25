@@ -15,6 +15,6 @@ int main(int argc, char *argv[])
     Widget *w = new Widget();
     w->show();
     QObject::connect(w, &Widget::signalSendData,
-            server, &TCPconn::sendData);
+                     server, [server](QString str){server->sendData(str);});
     return a.exec();
 }

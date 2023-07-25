@@ -27,7 +27,7 @@ private:
     QTcpSocket *pSocket;
     QTextEdit *pTxtInfo;
     QLineEdit *pTxtInput;
-    quint16 nextBlockSize;
+    quint16 nextBlockSize = 0;
 
 private slots:
     void slotReadData();

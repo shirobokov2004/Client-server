@@ -58,7 +58,7 @@ void client::slotSendToServer(){
 
     out.device()->seek(0);
     out << quint16(arrBlock.size() - sizeof(qint16));
-
+    qDebug()<<"client\t"<<quint16(arrBlock.size() - sizeof(qint16))<<"\t"<< QTime::currentTime()<<"\t"<<pTxtInput->text()<<"\t"<<quint16(arrBlock.size());
     pSocket->write(arrBlock);
     pTxtInput->clear();
 }

@@ -58,7 +58,7 @@ public slots:
     void slotSaveCfg();
     void slotRunServer();
 signals:
-    void signalSendData(const QString&,QTcpSocket*);
+    void signalSendData(const QString&);
 private:
     bool m_bServerStatus;
     CodeEditor *textEdit;

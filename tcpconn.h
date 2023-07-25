@@ -20,7 +20,7 @@ public slots:
     void slotReadData();
 private:
     QTcpServer *pServer;
-    quint16 nextBlockSize;
+    quint16 nextBlockSize = 0;
     QLinkedList<QTcpSocket*> m_aClientSocket;
 private slots:
 };

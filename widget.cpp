@@ -3,7 +3,7 @@
 Widget::Widget(QWidget *parent)
     : QWidget(parent)
 {
-    QVBoxLayout *vLayout = new QVBoxLayout(parent);
+    QGridLayout *gLayout = new QGridLayout(parent);
     textEdit = new CodeEditor();
     textEdit->setEnabled(0);
     QPushButton *btnOpen = new QPushButton("Open cfg");
@@ -17,13 +17,14 @@ Widget::Widget(QWidget *parent)
             this,&Widget::slotRunServer);
     QPushButton *btnStopServer = new QPushButton("Stop server");
     connect(btnStopServer, &QPushButton::clicked,
-            this, [=]()->void{m_bServerStatus = false; emit signalSendData("Server stoped", nullptr);});
-    vLayout->addWidget(textEdit);
-    vLayout->addWidget(btnOpen);
-    vLayout->addWidget(btnSave);
-    vLayout->addWidget(btnRunServer);
-    vLayout->addWidget(btnStopServer);
-    setLayout(vLayout);
+            this, [=]()->void{m_bServerStatus = false; emit signalSendData("Server stoped");});
+
+    gLayout->addWidget(textEdit,1,1,1,2);
+    gLayout->addWidget(btnOpen,2,1);
+    gLayout->addWidget(btnSave,3,1);
+    gLayout->addWidget(btnRunServer,2,2);
+    gLayout->addWidget(btnStopServer,3,2);
+    setLayout(gLayout);
 }
 
 Widget::~Widget()
@@ -84,9 +85,6 @@ QVector<tag> ObjectFromString(const QString& in)
 
         list.append(tag(name,raw,script,alias,type));
     }
-    foreach(tag item,list){
-        item.print();
-    }
     return list;
 }
 
@@ -110,7 +108,7 @@ void Widget::slotRunServer()
 
     QVector<tag> tagList;
     tagList = ObjectFromString(out);
-    emit signalSendData("Server started", nullptr);
+    emit signalSendData("Server started");
     QtConcurrent::run([=](){    qDebug()<<"raw\tresult";
         while(m_bServerStatus){
             int raw = 1 + rand() % 10;
@@ -118,7 +116,7 @@ void Widget::slotRunServer()
             foreach(tag item,tagList){
                 QString data = rawsHandling(raw,item.getScript()).toString();
                 qDebug()<<raw<<"\t"<<data;
-                emit signalSendData(data, nullptr);
+                emit signalSendData(data);
             }
             QThread::sleep(2);
         }});

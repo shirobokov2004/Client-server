@@ -28,25 +28,22 @@ void TCPconn::slotNewConn(){
 void TCPconn::slotReadData(){
     QTcpSocket *pCSocket = (QTcpSocket*)sender();
     QDataStream in(pCSocket);
-    qDebug()<<1;
     in.setVersion(QDataStream::Qt_5_9);
     for(;;){
-        qDebug()<<2;
         if(!nextBlockSize){
             if(pCSocket->bytesAvailable() < sizeof(quint16)){
                 break;
             }
             in>>nextBlockSize;
+
         }
-        qDebug()<<3;
-        // Что то сделать с этим!!!
-//        if(pCSocket->bytesAvailable() < nextBlockSize){
-//            break;
-//        }
-        qDebug()<<4;
+        if(pCSocket->bytesAvailable() < nextBlockSize){
+            break;
+        }
         QTime time;
         QString str;
         in >> time >> str;
+        qDebug()<<"Server\t"<<nextBlockSize<<"\t"<<time<<"\t"<<str;
         //parser?
         //str - данные от пользователя
         //time - время прихода
