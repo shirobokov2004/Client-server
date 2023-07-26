@@ -1,5 +1,4 @@
 #include "widget.h"
-
 Widget::Widget(QWidget *parent)
     : QWidget(parent)
 {
@@ -58,10 +57,10 @@ void Widget::slotSaveCfg()
     textEdit->setEnabled(0);
 }
 
-QVector<tag> ObjectFromString(const QString& in)
+QVector<Tag> ObjectFromString(const QString& in,QByteArray raw)
 {
 
-    QVector<tag> list;
+    QVector<Tag> list;
     QJsonObject obj;
     QJsonArray arr;
     QJsonDocument doc = QJsonDocument::fromJson(in.toUtf8());
@@ -78,24 +77,41 @@ QVector<tag> ObjectFromString(const QString& in)
         obj = item.toObject();
 
         QString name = obj["name"].toString();
-        QString alias = obj["alias"].toString();
-        int raw = obj["raw"].toInt();
-        QString type = obj["type"].toString();
         QJSValue script = QJSValue(obj["script"].toString());
-
-        list.append(tag(name,raw,script,alias,type));
+        list.append(Tag());
+        list.last().setName(name);
+        list.last().setScript(script);
+    }
+    QDataStream out(&raw, QIODevice::ReadOnly);
+    while(!out.atEnd()){
+        QString name;
+        QString type;
+        QVariant raw;
+        out >> name >> type;
+        if(type == "int"){
+            int var;
+            out >> var;
+            raw = var;
+        }else if(type == "float"){
+            float var;
+            out >> var;
+            raw = var;
+        }else if(type == "string"){
+            QString var;
+            out >> var;
+            raw = var;
+        }
+        for(int i = 0;i<list.length();i++){
+            if(list[i].getName() == name){
+                list[i].setRaw(raw);
+                list[i].setType(type);
+                //item.print();
+                break;
+            }
+        }
     }
     return list;
 }
-
-template<typename T>
-auto rawsHandling(T raw,QJSValue script) ->decltype (script)
-{
-    QJSEngine engine;
-    engine.globalObject().setProperty("raw",raw);
-    return engine.evaluate(script.toString()).call().toString();
-}
-
 
 void Widget::slotRunServer()
 {
@@ -105,17 +121,17 @@ void Widget::slotRunServer()
     file.open(QIODevice::ReadOnly);
     QString out = file.readAll();
     file.close();
-
-    QVector<tag> tagList;
-    tagList = ObjectFromString(out);
+    QByteArray raw;
+    QDataStream in(&raw,QIODevice::WriteOnly);
+    in << QString("n1") << QString("int") << int(10) << QString("n2") << QString("float") << float(3.14) << QString("n3") << QString("string") << QString("qwe");
+    TagList = ObjectFromString(out,raw);
     emit signalSendData("Server started");
-    QtConcurrent::run([=](){    qDebug()<<"raw\tresult";
+    QtConcurrent::run([=](){
         while(m_bServerStatus){
-            int raw = 1 + rand() % 10;
 
-            foreach(tag item,tagList){
-                QString data = rawsHandling(raw,item.getScript()).toString();
-                qDebug()<<raw<<"\t"<<data;
+            foreach(Tag item,TagList){
+                QString data = item.rawHandling();
+                item.print();
                 emit signalSendData(data);
             }
             QThread::sleep(2);

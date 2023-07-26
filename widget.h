@@ -1,8 +1,10 @@
 #ifndef WIDGET_H
 #define WIDGET_H
 
-#include <QWidget>
 #include <codeeditor.h>
+#include <tag.h>
+
+#include <QWidget>
 #include <QVBoxLayout>
 #include <QPushButton>
 #include <QFile>
@@ -18,34 +20,6 @@
 #include <QtConcurrent>
 #include <QTcpSocket>
 
-class tag{
-public:
-    tag(QString name, int raw,QJSValue script,QString alias,QString type){
-        this->name = name;
-        this->raw = raw;
-        this->script = script;
-        this->alias = alias;
-        this->type = type;
-    }
-    void print(){
-        qDebug()<<"\tname\t"<<name<<"\n\traw\t"<<raw<<"\n\tscript\t"<<script.toString()<<"\n\talias\t"<<alias<<"\n\ttype\t"<<type<<'\n';
-    }
-    QJSValue getScript(){
-        return script;
-    }
-    int getRaw(){
-        return raw;
-    }
-
-private:
-    QString name;
-    int raw;
-    QJSValue script;
-    QString alias;
-    QString type;
-protected:
-};
-
 class Widget : public QWidget
 {
     Q_OBJECT
@@ -60,10 +34,10 @@ public slots:
 signals:
     void signalSendData(const QString&);
 private:
+    QVector<Tag> TagList;
     bool m_bServerStatus;
     CodeEditor *textEdit;
     QString pathToCfg;
-    QVector<tag> tagList;
     QThread *m_pServerThread;
 };
 

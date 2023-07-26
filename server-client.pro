@@ -16,6 +16,7 @@ SOURCES += \
     client.cpp
 
 HEADERS += \
+    tag.h \
     widget.h \
     codeeditor.h \
     tcpconn.h \
