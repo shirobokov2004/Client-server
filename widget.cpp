@@ -18,12 +18,13 @@ Widget::Widget(QWidget *parent)
     connect(btnStopServer, &QPushButton::clicked,
             this, [=]()->void{m_bServerStatus = false; emit signalSendData("Server stoped");});
 
-    gLayout->addWidget(textEdit,1,1,1,2);
+    gLayout->addWidget(textEdit,1,1,1,4);
     gLayout->addWidget(btnOpen,2,1);
-    gLayout->addWidget(btnSave,3,1);
-    gLayout->addWidget(btnRunServer,2,2);
-    gLayout->addWidget(btnStopServer,3,2);
+    gLayout->addWidget(btnSave,2,2);
+    gLayout->addWidget(btnRunServer,2,3);
+    gLayout->addWidget(btnStopServer,2,4);
     setLayout(gLayout);
+    this->resize(1000,600);
 }
 
 Widget::~Widget()
@@ -71,17 +72,17 @@ QVector<Tag> ObjectFromString(const QString& in,QByteArray raw)
         qDebug() << "Invalid JSON...\n" << in;
         return list;
     }
-    arr = doc.array();
 
+    arr = doc.array();
     foreach(QJsonValue item, arr){
         obj = item.toObject();
-
         QString name = obj["name"].toString();
         QJSValue script = QJSValue(obj["script"].toString());
         list.append(Tag());
         list.last().setName(name);
         list.last().setScript(script);
     }
+
     QDataStream out(&raw, QIODevice::ReadOnly);
     while(!out.atEnd()){
         QString name;
@@ -100,6 +101,10 @@ QVector<Tag> ObjectFromString(const QString& in,QByteArray raw)
             QString var;
             out >> var;
             raw = var;
+        }else if(type == "bool"){
+            bool var;
+            out >> var;
+            raw = var;
         }
         for(int i = 0;i<list.length();i++){
             if(list[i].getName() == name){
@@ -113,6 +118,21 @@ QVector<Tag> ObjectFromString(const QString& in,QByteArray raw)
     return list;
 }
 
+QString GetRandomString()
+{
+   const QString possibleCharacters("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789");
+   const int randomStringLength = 12; // assuming you want random strings of 12 characters
+
+   QString randomString;
+   for(int i=0; i<randomStringLength; ++i)
+   {
+       int index = qrand() % possibleCharacters.length();
+       QChar nextChar = possibleCharacters.at(index);
+       randomString.append(nextChar);
+   }
+   return randomString;
+}
+
 void Widget::slotRunServer()
 {
     m_bServerStatus = true;
@@ -121,20 +141,30 @@ void Widget::slotRunServer()
     file.open(QIODevice::ReadOnly);
     QString out = file.readAll();
     file.close();
-    QByteArray raw;
-    QDataStream in(&raw,QIODevice::WriteOnly);
-    in << QString("n1") << QString("int") << int(10) << QString("n2") << QString("float") << float(3.14) << QString("n3") << QString("string") << QString("qwe");
-    TagList = ObjectFromString(out,raw);
+
     emit signalSendData("Server started");
     QtConcurrent::run([=](){
         while(m_bServerStatus){
+            //data generation
+            QByteArray raw;
+            QDataStream in(&raw,QIODevice::WriteOnly);
+            int intValue = QRandomGenerator::global()->generate();
+            float floatValue = 1 + static_cast <float> (rand()) /( static_cast <float> (RAND_MAX/(100-1)));
+            QString stringValue = GetRandomString();
 
+            in << QString("n1") << QString("int") << intValue
+               << QString("n2") << QString("float") << floatValue
+               << QString("n3") << QString("string") << stringValue
+               << QString("n4") << QString("bool") << bool(false);
+            TagList = ObjectFromString(out,raw);
+
+            //send data
             foreach(Tag item,TagList){
-                QString data = item.rawHandling();
-                item.print();
+                QString data = "\nname: " + item.getName() + "\ndata :" + item.rawHandling();
+                //item.print();
                 emit signalSendData(data);
             }
-            QThread::sleep(2);
+            QThread::sleep(5);
         }});
 
 }

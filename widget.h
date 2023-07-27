@@ -5,7 +5,7 @@
 #include <tag.h>
 
 #include <QWidget>
-#include <QVBoxLayout>
+#include <QGridLayout>
 #include <QPushButton>
 #include <QFile>
 #include <QFileDialog>
