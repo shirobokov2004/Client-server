@@ -2,6 +2,8 @@
 Widget::Widget(QWidget *parent)
     : QWidget(parent)
 {
+    pathToCfg = QFileDialog::getOpenFileName(nullptr,"open",0,"*.config");
+
     QGridLayout *gLayout = new QGridLayout(parent);
     textEdit = new CodeEditor();
     textEdit->setEnabled(0);
@@ -33,7 +35,6 @@ Widget::~Widget()
 
 void Widget::slotOpenCfg()
 {
-    pathToCfg = QFileDialog::getOpenFileName(nullptr,"Open",0,"*.config");
     QFile file(pathToCfg);
     if(!file.open(QIODevice::ReadOnly)){
         QMessageBox *msgBox = new QMessageBox();
@@ -54,28 +55,24 @@ void Widget::slotSaveCfg()
     file.write(data);
     textEdit->setPlainText("");
     file.close();
-    pathToCfg = "";
     textEdit->setEnabled(0);
 }
 
-QVector<Tag> ObjectFromString(const QString& in,QByteArray raw)
+QVector<Tag> deserialize(const QString& in,QByteArray raw)
 {
 
     QVector<Tag> list;
-    QJsonObject obj;
-    QJsonArray arr;
     QJsonDocument doc = QJsonDocument::fromJson(in.toUtf8());
 
-    // check validity of the document
     if(doc.isNull())
     {
         qDebug() << "Invalid JSON...\n" << in;
         return list;
     }
 
-    arr = doc.array();
+    QJsonArray arr = doc.array();
     foreach(QJsonValue item, arr){
-        obj = item.toObject();
+        QJsonObject obj = item.toObject();
         QString name = obj["name"].toString();
         QJSValue script = QJSValue(obj["script"].toString());
         list.append(Tag());
@@ -118,10 +115,10 @@ QVector<Tag> ObjectFromString(const QString& in,QByteArray raw)
     return list;
 }
 
-QString GetRandomString()
+QString getRandomString()
 {
-   const QString possibleCharacters("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789");
-   const int randomStringLength = 12; // assuming you want random strings of 12 characters
+   const QString possibleCharacters("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя");
+   const int randomStringLength = 6;
 
    QString randomString;
    for(int i=0; i<randomStringLength; ++i)
@@ -136,8 +133,8 @@ QString GetRandomString()
 void Widget::slotRunServer()
 {
     m_bServerStatus = true;
-    QString path = QFileDialog::getOpenFileName(nullptr,"Open",0,"*.config");
-    QFile file(path);
+
+    QFile file(pathToCfg);
     file.open(QIODevice::ReadOnly);
     QString out = file.readAll();
     file.close();
@@ -150,17 +147,17 @@ void Widget::slotRunServer()
             QDataStream in(&raw,QIODevice::WriteOnly);
             int intValue = QRandomGenerator::global()->generate();
             float floatValue = 1 + static_cast <float> (rand()) /( static_cast <float> (RAND_MAX/(100-1)));
-            QString stringValue = GetRandomString();
+            QString stringValue = getRandomString();
 
             in << QString("n1") << QString("int") << intValue
                << QString("n2") << QString("float") << floatValue
                << QString("n3") << QString("string") << stringValue
                << QString("n4") << QString("bool") << bool(false);
-            TagList = ObjectFromString(out,raw);
+            TagList = deserialize(out,raw);
 
             //send data
             foreach(Tag item,TagList){
-                QString data = "\nname: " + item.getName() + "\ndata :" + item.rawHandling();
+                QString data = "\nname:\t" + item.getName() + "\ndata:\t" + item.rawHandling();
                 //item.print();
                 emit signalSendData(data);
             }

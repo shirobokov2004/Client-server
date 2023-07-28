@@ -26,15 +26,17 @@ int main(int argc, char *argv[])
     }
 
 
-    TCPconn *server = new TCPconn(2323);
 
-    client *cl = new client("localhost",2323);
-    cl->show();
+    TCPconn *server = new TCPconn(2323);
 
     Widget *w = new Widget();
     w->show();
     QObject::connect(w, &Widget::signalSendData,
                      server, [server](QString str){server->sendData(str);});
+
+    client *cl = new client("localhost",2323);
+    cl->show();
+
 
     return a.exec();
 }
