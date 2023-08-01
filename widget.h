@@ -19,6 +19,7 @@
 #include <QThread>
 #include <QtConcurrent>
 #include <QTcpSocket>
+#include <myclass.h>
 
 class Widget : public QWidget
 {
@@ -33,12 +34,19 @@ public slots:
     void slotRunServer();
 signals:
     void signalSendData(const QString&);
+    void signalServerStart(QString);
 private:
-    QVector<Tag> TagList;
-    bool m_bServerStatus;
+//    QJSEngine *engine;
+    QThread *m_pServerThread;
+    MyClass *worker;
+//    QVector<Tag> TagList;
+//    bool m_bServerStatus;
     CodeEditor *textEdit;
     QString pathToCfg;
-    QThread *m_pServerThread;
+    QPushButton *btnOpen;
+    QPushButton *btnSave;
+    QPushButton *btnRunServer;
+    QPushButton *btnStopServer;
 };
 
 #endif // WIDGET_H

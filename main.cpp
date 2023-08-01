@@ -4,27 +4,24 @@
 #include "tag.h"
 
 #include <QApplication>
+#include <QMessageBox>
+#include <myclass.h>
 
 
 int main(int argc, char *argv[])
 {
     QApplication a(argc, argv);
-    QJSEngine engine;
-    QJSValue fun = engine.evaluate("(function(raw) {return raw;})");
-    QJSValue fun2 = engine.evaluate("(function(raw) {return raw + 1;})");
-    QJSValue fun3 = engine.evaluate("(function(raw) {return raw + 2;})");
-    QJSValue fun4 = engine.evaluate("(function(raw) {return raw + 3;})");
-    QJSValueList arg;
-    arg << 123;
-    QJSValueList list;
-    list.append(fun);
-    list.append(fun2);
-    list.append(fun3);
-    list.append(fun4);
-    for(int i = 0;i < list.length();i++){
-        qDebug()<<list[i].call(arg).toInt();
-    }
-
+//    QJSEngine engine;
+//    MyClass *qwe = new MyClass();
+//    QJSValue scrqwe = engine.newQObject(qwe);
+//    engine.globalObject().setProperty("q",scrqwe);
+//    QJSValue res =  engine.evaluate("()=>{return 123;}");
+//    QJSValue v = res.call();
+//    if(v.isError()){
+//        qDebug()<<v.toString();
+//    }else{
+//        qDebug()<<v.toString();
+//    }
 
 
     TCPconn *server = new TCPconn(2323);
@@ -32,6 +29,12 @@ int main(int argc, char *argv[])
     Widget *w = new Widget();
     w->show();
     QObject::connect(w, &Widget::signalSendData,
+                     server, [server](QString str){server->sendData(str);});
+
+    MyClass *mc = new MyClass();
+    QObject::connect(w, &Widget::signalServerStart,
+            mc, &MyClass::sendData);
+    QObject::connect(mc, &MyClass::signalSendData,
                      server, [server](QString str){server->sendData(str);});
 
     client *cl = new client("localhost",2323);

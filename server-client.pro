@@ -10,12 +10,14 @@ CONFIG += c++11
 
 SOURCES += \
     main.cpp \
+    myclass.cpp \
     widget.cpp \
     codeeditor.cpp \
     tcpconn.cpp \
     client.cpp
 
 HEADERS += \
+    myclass.h \
     tag.h \
     widget.h \
     codeeditor.h \

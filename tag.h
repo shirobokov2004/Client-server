@@ -51,26 +51,25 @@ public:
     void setType(QString type){
         this->type = type;
     }
-
-    QString rawHandling(){
-        QJSEngine engine;
-        QJSValue var;
-        if(this->type == "int"){
-            var = this->raw.toInt();
-            qDebug()<<"int";
-        }else if(this->type == "string"){
-            var = this->raw.toString();
-            qDebug()<<"str";
-        }else if(this->type == "float"){
-            var = this->raw.toFloat();
-            qDebug()<<"fl";
-        }else if(this->type == "bool"){
-            var = this->raw.toBool();
-            qDebug()<<"b";
-        }
-        qDebug()<<var.toString();
-        engine.globalObject().setProperty("raw", var);
-        return engine.evaluate(script.toString()).call().toString();
+    //methods
+    QString rawHandling(QJSEngine* engine){
+//        QJSValue var;
+//        if(this->type == "int"){
+//            var = this->raw.toInt();
+//            qDebug()<<"int";
+//        }else if(this->type == "string"){
+//            var = this->raw.toString();
+//            qDebug()<<"str";
+//        }else if(this->type == "float"){
+//            var = this->raw.toFloat();
+//            qDebug()<<"fl";
+//        }else if(this->type == "bool"){
+//            var = this->raw.toBool();
+//            qDebug()<<"b";
+//        }
+//        qDebug()<<var.toString();
+        QString str = engine->evaluate(script.toString()).call().toString();
+        return str;
     }
 
 private:
