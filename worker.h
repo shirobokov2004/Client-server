@@ -1,5 +1,5 @@
-#ifndef MYCLASS_H
-#define MYCLASS_H
+#ifndef WORKER_H
+#define WORKER_H
 
 #include <tag.h>
 #include <QObject>
@@ -9,18 +9,19 @@
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QDataStream>
-#include <QThread>
+#include <QtConcurrent>
 
-class MyClass : public QObject
+class Worker : public QObject
 {
     Q_OBJECT
 public:
-    explicit MyClass(QObject *parent = nullptr);
+    explicit Worker(QObject *parent = nullptr);
     QString getRandomString(int);
     QVector<Tag> deSerialize(QString,QByteArray,QJSEngine*);
     QByteArray generateData();
 public slots:
     void sendData(QString);
+    void serverStop();
 signals:
     void signalSendData(QString);
 private:
@@ -29,4 +30,4 @@ private:
     QVector<Tag> m_TagList;
 };
 
-#endif // MYCLASS_H
+#endif // WORKER_H

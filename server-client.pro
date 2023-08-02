@@ -10,19 +10,19 @@ CONFIG += c++11
 
 SOURCES += \
     main.cpp \
-    myclass.cpp \
     widget.cpp \
     codeeditor.cpp \
     tcpconn.cpp \
-    client.cpp
+    client.cpp \
+    worker.cpp
 
 HEADERS += \
-    myclass.h \
     tag.h \
     widget.h \
     codeeditor.h \
     tcpconn.h \
-    client.h
+    client.h \
+    worker.h
 
 # Default rules for deployment.
 qnx: target.path = /tmp/$${TARGET}/bin

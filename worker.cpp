@@ -1,13 +1,12 @@
-#include "myclass.h"
+#include "worker.h"
 
-MyClass::MyClass(QObject *parent)
+Worker::Worker(QObject *parent)
     : QObject{parent}
 {
-    m_pEngine = new QJSEngine();
     m_bFlag = true;
 }
 
-QString MyClass::getRandomString(int lenght)
+QString Worker::getRandomString(int lenght)
 {
     const QString possibleCharacters("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789");
 
@@ -21,7 +20,7 @@ QString MyClass::getRandomString(int lenght)
     return randomString;
 }
 
-QVector<Tag> MyClass::deSerialize(QString in,QByteArray raw,QJSEngine *engine)
+QVector<Tag> Worker::deSerialize(QString in,QByteArray raw,QJSEngine *engine)
 {
     QVector<Tag> list;
     QJsonDocument doc = QJsonDocument::fromJson(in.toUtf8());
@@ -85,7 +84,7 @@ QVector<Tag> MyClass::deSerialize(QString in,QByteArray raw,QJSEngine *engine)
     return list;
 }
 
-QByteArray MyClass::generateData()
+QByteArray Worker::generateData()
 {
     QByteArray raw;
     QDataStream in(&raw,QIODevice::WriteOnly);
@@ -101,21 +100,30 @@ QByteArray MyClass::generateData()
     return raw;
 }
 
-void MyClass::sendData(QString JSONString)
+void Worker::sendData(QString JsonString)
 {
-    int i = 0;
-    qDebug()<<i++;
-    while(m_bFlag){
-        QByteArray raw = generateData();
+    m_bFlag = true;
+    QtConcurrent::run([=]{
+        m_pEngine = new QJSEngine();
+        int i = 0;
+        while(m_bFlag){
+            QByteArray raw = generateData();
 
-        m_TagList = deSerialize(JSONString,raw,m_pEngine);
+            m_TagList = deSerialize(JsonString,raw,m_pEngine);
 
-        //send data
-        foreach(Tag item,m_TagList){
-            QString data = "\nname:\t" + item.getName() + "\ndata:\t" + item.rawHandling(m_pEngine);
-            //item.print();
-            emit signalSendData(data);
+            //send data
+            foreach(Tag item,m_TagList){
+                QString data = "\nname:\t" + item.getName() + "\ndata:\t" + item.rawHandling(m_pEngine);
+                //item.print();
+                emit signalSendData(data);
+            }
+            qDebug()<<i++;
+            QThread::sleep(1);
         }
-        QThread::sleep(5);
-    }
+    });
+}
+
+void Worker::serverStop()
+{
+    m_bFlag = false;
 }

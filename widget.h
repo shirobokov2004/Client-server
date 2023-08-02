@@ -1,8 +1,7 @@
 #ifndef WIDGET_H
 #define WIDGET_H
 
-#include <codeeditor.h>
-#include <tag.h>
+#include "codeeditor.h"
 
 #include <QWidget>
 #include <QGridLayout>
@@ -10,16 +9,8 @@
 #include <QFile>
 #include <QFileDialog>
 #include <QMessageBox>
-#include <QJSEngine>
-#include <QVector>
-#include <QJsonDocument>
-#include <QJsonObject>
-#include <QJsonArray>
-#include <QDebug>
 #include <QThread>
 #include <QtConcurrent>
-#include <QTcpSocket>
-#include <myclass.h>
 
 class Widget : public QWidget
 {
@@ -35,10 +26,11 @@ public slots:
 signals:
     void signalSendData(const QString&);
     void signalServerStart(QString);
+    void signalServerStop();
 private:
 //    QJSEngine *engine;
-    QThread *m_pServerThread;
-    MyClass *worker;
+//    QThread *m_pServerThread;
+//    MyClass *worker;
 //    QVector<Tag> TagList;
 //    bool m_bServerStatus;
     CodeEditor *textEdit;
